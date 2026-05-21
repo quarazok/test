@@ -1,5 +1,4 @@
-// ИСПРАВЛЕНО: используем HTTPS порт 7042
-const API_URL = 'https://localhost:7042/api';
+const API_URL = 'http://localhost:8080/api';
 
 let currentToken = null;
 let currentUser = null;

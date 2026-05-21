@@ -4,3 +4,4 @@ bin/
 *.user
 .env.vs/
 .github/
+.env

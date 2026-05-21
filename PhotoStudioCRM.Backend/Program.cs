@@ -103,7 +103,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// В Docker слушаем только HTTP (см. ASPNETCORE_URLS) — редирект на HTTPS внутри контейнера не нужен.
+if (!app.Environment.IsDevelopment() || Environment.GetEnvironmentVariable("ASPNETCORE_URLS")?.Contains("https") == true)
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("AllowAll");
 app.UseAuthentication();
 app.UseAuthorization();
