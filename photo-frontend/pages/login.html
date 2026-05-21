@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - PhotoStudio CRM</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Стили для переключателей в неоновой теме */
+        .auth-switch {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: rgba(30, 15, 40, 0.6);
+            padding: 5px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 0, 255, 0.2);
+        }
+        .auth-switch-btn {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 40px;
+            transition: all 0.3s;
+            color: white;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        .auth-switch-btn.active {
+            background: var(--main-gradient);
+            color: white;
+            box-shadow: var(--shadow-glow);
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+        .auth-switch-btn:hover:not(.active) {
+            background: rgba(255, 0, 255, 0.15);
+            transform: translateY(-2px);
+            text-shadow: 0 0 5px #FF00FF;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid rgba(255, 0, 255, 0.2);
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        .auth-tab.active {
+            color: #FF66FF;
+            border-bottom-color: #FF00FF;
+            text-shadow: 0 0 5px #FF00FF, 0 0 10px #BF00FF;
+        }
+        .auth-tab:hover {
+            color: #FF66FF;
+            background: rgba(255, 0, 255, 0.05);
+            text-shadow: 0 0 5px #FF00FF;
+        }
+        
+        .auth-form {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .password-hint {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 5px;
+        }
+        
+        .btn-center {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .btn-primary {
+            min-width: 220px;
+            padding: 14px 28px;
+            background: var(--main-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+        .btn-primary:disabled {
+            opacity: 0.6;
+            transform: none;
+            cursor: not-allowed;
+        }
+        
+        .register-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 0, 255, 0.2);
+        }
+        .back-link a {
+            color: #FF66FF;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-shadow: 0 0 3px #FF00FF;
+        }
+        .back-link a:hover {
+            color: #FF88FF;
+            text-shadow: 0 0 5px #FF00FF, 0 0 10px #BF00FF;
+            text-decoration: underline;
+        }
+        
+        .info-text {
+            text-align: center;
+            font-size: 12px;
+            color: white;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 0, 255, 0.15);
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13px;
+        }
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .alert-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .hidden {
+            display: none;
+        }
+        
+        .form-group label {
+            color: white;
+            text-shadow: 0 0 2px rgba(0,0,0,0.5);
+        }
+        
+        .form-group input {
+            background: rgba(30, 15, 40, 0.8);
+            border: 2px solid rgba(255, 0, 255, 0.3);
+            color: white;
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--fuchsia);
+            box-shadow: 0 0 0 3px rgba(255, 0, 255, 0.2);
+            outline: none;
+        }
+        
+        .form-group input.error {
+            border-color: #ef4444;
+        }
+        
+        .form-group input:hover {
+            border-color: var(--neon-purple);
+        }
+        
+        .error-message {
+            color: #fca5a5;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .auth-card .logo {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px #FF00FF);
+        }
+        
+        .auth-card h2 {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px #FF00FF, 0 0 10px #BF00FF, 0 0 20px #FF00FF;
+        }
+        
+        .auth-card .subtitle {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 14px;
+            text-shadow: 0 0 3px #FF00FF;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row { grid-template-columns: 1fr; }
+            .btn-primary { min-width: 180px; padding: 12px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo">📸</div>
+            <h2>PhotoStudio CRM</h2>
+            <p class="subtitle">Система управления фотостудией</p>
+            
+            <div class="auth-switch">
+                <div class="auth-switch-btn active" onclick="switchUserType('client')">👤 Клиент</div>
+                <div class="auth-switch-btn" onclick="switchUserType('staff')">👔 Сотрудник</div>
+            </div>
+            
+            <!-- Форма для КЛИЕНТА -->
+            <div id="clientForm" class="auth-form active">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchClientTab('login')">🔐 Вход</div>
+                    <div class="auth-tab" onclick="switchClientTab('register')">📝 Регистрация</div>
+                </div>
+                
+                <!-- Вход клиента -->
+                <div id="clientLoginForm" class="auth-form active">
+                    <form id="clientLoginElement">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="clientEmail" required placeholder="client@test.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль</label>
+                            <input type="password" id="clientPassword" required placeholder="••••••">
+                        </div>
+                        <div class="btn-center">
+                            <button type="submit" class="btn-primary">Войти как клиент</button>
+                        </div>
+                    </form>
+                    <div id="clientErrorMessage" class="alert alert-error hidden"></div>
+                </div>
+                
+                <!-- Регистрация клиента с валидацией -->
+                <div id="clientRegisterForm" class="auth-form">
+                    <form id="clientRegisterElement">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Имя *</label>
+                                <input type="text" id="regFirstName" required placeholder="Иван">
+                                <div class="error-message" id="regFirstNameError">Введите имя</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Фамилия *</label>
+                                <input type="text" id="regLastName" required placeholder="Петров">
+                                <div class="error-message" id="regLastNameError">Введите фамилию</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="regEmail" required placeholder="ivan@example.com">
+                            <div class="error-message" id="regEmailError">Введите корректный email</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel" id="regPhone" placeholder="+7 (999) 123-45-67">
+                            <div class="error-message" id="regPhoneError">Телефон должен содержать только цифры</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Пароль *</label>
+                            <input type="password" id="regPassword" required placeholder="минимум 6 символов">
+                            <div class="password-hint">Пароль должен содержать минимум 6 символов</div>
+                            <div class="error-message" id="regPasswordError">Пароль должен быть не менее 6 символов</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Подтверждение пароля *</label>
+                            <input type="password" id="regConfirmPassword" required placeholder="повторите пароль">
+                            <div class="error-message" id="regConfirmError">Пароли не совпадают</div>
+                        </div>
+                        <div class="btn-center">
+                            <button type="submit" class="btn-primary" id="registerBtn">📝 Зарегистрироваться</button>
+                        </div>
+                    </form>
+                    <div id="clientRegisterError" class="alert alert-error hidden"></div>
+                    <div id="clientRegisterSuccess" class="register-success hidden"></div>
+                </div>
+            </div>
+            
+            <!-- Форма для СОТРУДНИКА -->
+            <div id="staffForm" class="auth-form">
+                <form id="staffLoginElement">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="staffEmail" required placeholder="admin@photostudio.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Пароль</label>
+                        <input type="password" id="staffPassword" required placeholder="••••••">
+                    </div>
+                    <div class="btn-center">
+                        <button type="submit" class="btn-primary">Войти как сотрудник</button>
+                    </div>
+                </form>
+                <div id="staffErrorMessage" class="alert alert-error hidden"></div>
+                <div class="info-text">
+                    ℹ️ Только для сотрудников фотостудии (Администратор, Фотограф, Бухгалтер)
+                </div>
+            </div>
+            
+            <div class="back-link">
+                <a href="../index.html">← На главную</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/animations-light.js"></script>
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+        let clientTab = 'login';
+        
+        // ============ ФУНКЦИИ ДЛЯ ТЕЛЕФОНА ============
+        
+        // Форматирование номера телефона
+        function formatPhoneNumber(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value.length === 0) {
+                input.value = '';
+                return;
+            }
+            
+            let formatted = '';
+            if (value.length >= 1) formatted = '+7';
+            if (value.length >= 2) formatted += ' (' + value.substring(1, 4);
+            if (value.length >= 5) formatted += ') ' + value.substring(4, 7);
+            if (value.length >= 8) formatted += '-' + value.substring(7, 9);
+            if (value.length >= 10) formatted += '-' + value.substring(9, 11);
+            
+            input.value = formatted;
+        }
+        
+        // Получение только цифр из телефона
+        function getDigitsOnly(phone) {
+            return phone.replace(/\D/g, '');
+        }
+        
+        // Валидация телефона (только цифры, если заполнен)
+        function validatePhone(phone) {
+            if (!phone) return true;
+            const digits = getDigitsOnly(phone);
+            if (digits.length === 0) {
+                return false;
+            }
+            return /^\d+$/.test(digits);
+        }
+        
+        // Валидация email
+        function validateEmail(email) {
+            const re = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // ============ ПРОВЕРКА УНИКАЛЬНОСТИ EMAIL И ТЕЛЕФОНА ============
+        
+        async function checkUniqueUser(email, phone) {
+            try {
+                const requestBody = { 
+                    email: email
+                };
+                if (phone) {
+                    requestBody.phone = getDigitsOnly(phone);
+                }
+                
+                const response = await fetch(`${API_URL}/auth/check-unique`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return { isUnique: true, errors: [] };
+                } else if (response.status === 409) {
+                    const error = await response.json();
+                    return { isUnique: false, errors: error.errors || [] };
+                }
+                return { isUnique: true, errors: [] };
+            } catch (error) {
+                console.log('API check unique error:', error);
+                return { isUnique: true, errors: [] };
+            }
+        }
+        
+        // ============ ВАЛИДАЦИЯ ФОРМЫ РЕГИСТРАЦИИ ============
+        
+        function validateRegistrationForm() {
+            let isValid = true;
+            
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            // Имя
+            if (!firstName) {
+                document.getElementById('regFirstNameError').classList.add('show');
+                document.getElementById('regFirstName').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regFirstNameError').classList.remove('show');
+                document.getElementById('regFirstName').classList.remove('error');
+            }
+            
+            // Фамилия
+            if (!lastName) {
+                document.getElementById('regLastNameError').classList.add('show');
+                document.getElementById('regLastName').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regLastNameError').classList.remove('show');
+                document.getElementById('regLastName').classList.remove('error');
+            }
+            
+            // Email
+            if (!email || !validateEmail(email)) {
+                document.getElementById('regEmailError').classList.add('show');
+                document.getElementById('regEmail').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regEmailError').classList.remove('show');
+                document.getElementById('regEmail').classList.remove('error');
+            }
+            
+            // Телефон (только цифры, если заполнен)
+            if (phone && !validatePhone(phone)) {
+                document.getElementById('regPhoneError').classList.add('show');
+                document.getElementById('regPhone').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regPhoneError').classList.remove('show');
+                document.getElementById('regPhone').classList.remove('error');
+            }
+            
+            // Пароль
+            if (!password || password.length < 6) {
+                document.getElementById('regPasswordError').classList.add('show');
+                document.getElementById('regPassword').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regPasswordError').classList.remove('show');
+                document.getElementById('regPassword').classList.remove('error');
+            }
+            
+            // Подтверждение пароля
+            if (password !== confirmPassword) {
+                document.getElementById('regConfirmError').classList.add('show');
+                document.getElementById('regConfirmPassword').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('regConfirmError').classList.remove('show');
+                document.getElementById('regConfirmPassword').classList.remove('error');
+            }
+            
+            return isValid;
+        }
+        
+        // ============ ПЕРЕКЛЮЧЕНИЕ МЕЖДУ КЛИЕНТОМ И СОТРУДНИКОМ ============
+        
+        function switchUserType(type) {
+            const clientBtn = document.querySelector('.auth-switch-btn:first-child');
+            const staffBtn = document.querySelector('.auth-switch-btn:last-child');
+            const clientForm = document.getElementById('clientForm');
+            const staffForm = document.getElementById('staffForm');
+            
+            if (type === 'client') {
+                clientBtn.classList.add('active');
+                staffBtn.classList.remove('active');
+                clientForm.classList.add('active');
+                staffForm.classList.remove('active');
+            } else {
+                clientBtn.classList.remove('active');
+                staffBtn.classList.add('active');
+                clientForm.classList.remove('active');
+                staffForm.classList.add('active');
+            }
+            
+            document.getElementById('clientErrorMessage')?.classList.add('hidden');
+            document.getElementById('staffErrorMessage')?.classList.add('hidden');
+        }
+        
+        // ============ ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ДЛЯ КЛИЕНТА ============
+        
+        function switchClientTab(tab) {
+            clientTab = tab;
+            const tabs = document.querySelectorAll('#clientForm .auth-tab');
+            const loginForm = document.getElementById('clientLoginForm');
+            const registerForm = document.getElementById('clientRegisterForm');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            } else {
+                tabs[1].classList.add('active');
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+            }
+            
+            document.getElementById('clientErrorMessage').classList.add('hidden');
+            document.getElementById('clientRegisterError').classList.add('hidden');
+            document.getElementById('clientRegisterSuccess').classList.add('hidden');
+        }
+        
+        // ============ ДЕКОДИРОВАНИЕ JWT ============
+        
+        function decodeJWT(token) {
+            try {
+                const parts = token.split('.');
+                if (parts.length !== 3) return null;
+                const base64Url = parts[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonPayload);
+            } catch (error) {
+                console.error('Ошибка декодирования:', error);
+                return null;
+            }
+        }
+        
+        function showError(elementId, message) {
+            const errorDiv = document.getElementById(elementId);
+            if (errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+                setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+            }
+        }
+        
+        // ============ ВХОД ДЛЯ КЛИЕНТОВ ============
+        
+        document.getElementById('clientLoginElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('clientEmail').value.trim();
+            const password = document.getElementById('clientPassword').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            if (!email || !password) {
+                showError('clientErrorMessage', 'Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Вход...';
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    const payload = decodeJWT(data.token);
+                    let role = payload?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+                    if (!role) role = payload?.role;
+                    if (!role) role = 'Client';
+                    
+                    const firstName = payload?.FirstName || email.split('@')[0] || 'Пользователь';
+                    
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify({ email, firstName, role }));
+                    
+                    window.location.href = 'client-dashboard.html';
+                } else {
+                    showError('clientErrorMessage', data.message || 'Неверный email или пароль');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showError('clientErrorMessage', 'Ошибка подключения к серверу');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Войти как клиент';
+            }
+        });
+        
+        // ============ РЕГИСТРАЦИЯ КЛИЕНТА С ВАЛИДАЦИЕЙ ============
+        
+        document.getElementById('clientRegisterElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateRegistrationForm()) {
+                return;
+            }
+            
+            const firstName = document.getElementById('regFirstName').value.trim();
+            const lastName = document.getElementById('regLastName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Регистрация...';
+            
+            try {
+                // Проверка уникальности email и телефона
+                const uniqueCheck = await checkUniqueUser(email, phone);
+                if (!uniqueCheck.isUnique) {
+                    if (uniqueCheck.errors.email) {
+                        showError('clientRegisterError', uniqueCheck.errors.email);
+                    } else if (uniqueCheck.errors.phone) {
+                        showError('clientRegisterError', uniqueCheck.errors.phone);
+                    } else {
+                        showError('clientRegisterError', 'Пользователь с таким email или телефоном уже существует');
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Зарегистрироваться';
+                    return;
+                }
+                
+                const requestBody = { 
+                    email, 
+                    password, 
+                    firstName, 
+                    lastName, 
+                    role: 'Client' 
+                };
+                
+                // Добавляем телефон только если он заполнен
+                if (phone) {
+                    requestBody.phone = getDigitsOnly(phone);
+                }
+                
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const successDiv = document.getElementById('clientRegisterSuccess');
+                    successDiv.innerHTML = '✅ ' + (data.message || 'Регистрация успешна! Теперь вы можете войти.');
+                    successDiv.classList.remove('hidden');
+                    
+                    // Очистка формы
+                    document.getElementById('regFirstName').value = '';
+                    document.getElementById('regLastName').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPhone').value = '';
+                    document.getElementById('regPassword').value = '';
+                    document.getElementById('regConfirmPassword').value = '';
+                    
+                    setTimeout(() => {
+                        switchClientTab('login');
+                        document.getElementById('clientEmail').value = email;
+                        const successMsg = document.getElementById('clientErrorMessage');
+                        successMsg.textContent = '✅ Регистрация успешна! Теперь вы можете войти.';
+                        successMsg.classList.remove('hidden');
+                        successMsg.style.background = 'rgba(16, 185, 129, 0.2)';
+                        successMsg.style.color = '#6ee7b7';
+                        successMsg.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+                        setTimeout(() => successMsg.classList.add('hidden'), 5000);
+                    }, 2000);
+                } else {
+                    let errorMessage = data.message || 'Ошибка регистрации';
+                    // Если ошибка от валидации телефона
+                    if (data.errors && data.errors.phone) {
+                        errorMessage = data.errors.phone;
+                    }
+                    showError('clientRegisterError', errorMessage);
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showError('clientRegisterError', 'Ошибка подключения к серверу');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Зарегистрироваться';
+            }
+        });
+        
+        // ============ ВХОД ДЛЯ СОТРУДНИКОВ ============
+        
+        document.getElementById('staffLoginElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('staffEmail').value.trim();
+            const password = document.getElementById('staffPassword').value;
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            if (!email || !password) {
+                showError('staffErrorMessage', 'Пожалуйста, заполните все поля');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Вход...';
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.token) {
+                    const payload = decodeJWT(data.token);
+                    
+                    let role = payload?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+                    if (!role) role = payload?.role;
+                    if (!role) role = payload?.Role;
+                    if (!role) role = 'Client';
+                    
+                    const firstName = payload?.FirstName || email.split('@')[0] || 'Сотрудник';
+                    
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify({ email, firstName, role }));
+                    
+                    switch(role) {
+                        case 'Admin':
+                            window.location.href = 'admin-dashboard.html';
+                            break;
+                        case 'Photographer':
+                            window.location.href = 'photographer-dashboard.html';
+                            break;
+                        case 'Accountant':
+                            window.location.href = 'accountant-dashboard.html';
+                            break;
+                        default:
+                            window.location.href = 'client-dashboard.html';
+                    }
+                } else {
+                    showError('staffErrorMessage', data.message || 'Неверный email или пароль');
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                showError('staffErrorMessage', 'Ошибка подключения к серверу');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Войти как сотрудник';
+            }
+        });
+        
+        // ============ ВАЛИДАЦИЯ В РЕАЛЬНОМ ВРЕМЕНИ ============
+        
+        // Маска для телефона
+        const phoneInput = document.getElementById('regPhone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                formatPhoneNumber(this);
+                // Проверка валидации
+                if (this.value && !validatePhone(this.value)) {
+                    document.getElementById('regPhoneError').classList.add('show');
+                    this.classList.add('error');
+                } else {
+                    document.getElementById('regPhoneError').classList.remove('show');
+                    this.classList.remove('error');
+                }
+            });
+            
+            phoneInput.addEventListener('keydown', function(e) {
+                const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Enter'];
+                if (allowedKeys.includes(e.key)) return;
+                if (!/^[\d\+\(\)\-\s]$/.test(e.key)) {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Валидация полей в реальном времени
+        document.getElementById('regFirstName')?.addEventListener('input', () => {
+            const val = document.getElementById('regFirstName').value.trim();
+            if (val) {
+                document.getElementById('regFirstNameError').classList.remove('show');
+                document.getElementById('regFirstName').classList.remove('error');
+            }
+        });
+        
+        document.getElementById('regLastName')?.addEventListener('input', () => {
+            const val = document.getElementById('regLastName').value.trim();
+            if (val) {
+                document.getElementById('regLastNameError').classList.remove('show');
+                document.getElementById('regLastName').classList.remove('error');
+            }
+        });
+        
+        document.getElementById('regEmail')?.addEventListener('input', () => {
+            const val = document.getElementById('regEmail').value.trim();
+            if (val && validateEmail(val)) {
+                document.getElementById('regEmailError').classList.remove('show');
+                document.getElementById('regEmail').classList.remove('error');
+            }
+        });
+        
+        document.getElementById('regPassword')?.addEventListener('input', () => {
+            const val = document.getElementById('regPassword').value;
+            if (val && val.length >= 6) {
+                document.getElementById('regPasswordError').classList.remove('show');
+                document.getElementById('regPassword').classList.remove('error');
+            }
+            const confirm = document.getElementById('regConfirmPassword').value;
+            if (confirm && confirm !== val) {
+                document.getElementById('regConfirmError').classList.add('show');
+                document.getElementById('regConfirmPassword').classList.add('error');
+            } else if (confirm && confirm === val) {
+                document.getElementById('regConfirmError').classList.remove('show');
+                document.getElementById('regConfirmPassword').classList.remove('error');
+            }
+        });
+        
+        document.getElementById('regConfirmPassword')?.addEventListener('input', () => {
+            const pass = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirmPassword').value;
+            if (pass === confirm) {
+                document.getElementById('regConfirmError').classList.remove('show');
+                document.getElementById('regConfirmPassword').classList.remove('error');
+            } else {
+                document.getElementById('regConfirmError').classList.add('show');
+                document.getElementById('regConfirmPassword').classList.add('error');
+            }
+        });
+        
+        // ============ ПРОВЕРКА АКТИВНОЙ СЕССИИ ============
+        
+        function checkExistingSession() {
+            const token = localStorage.getItem('token');
+            const userStr = localStorage.getItem('user');
+            
+            if (token && userStr) {
+                try {
+                    const user = JSON.parse(userStr);
+                    const payload = decodeJWT(token);
+                    if (payload && payload.exp && payload.exp * 1000 > Date.now()) {
+                        console.log('Активная сессия для:', user.email, 'роль:', user.role);
+                        switch(user.role) {
+                            case 'Admin':
+                                window.location.href = 'admin-dashboard.html';
+                                break;
+                            case 'Photographer':
+                                window.location.href = 'photographer-dashboard.html';
+                                break;
+                            case 'Accountant':
+                                window.location.href = 'accountant-dashboard.html';
+                                break;
+                            default:
+                                window.location.href = 'client-dashboard.html';
+                        }
+                    } else {
+                        console.log('Токен истек, очищаем');
+                        localStorage.clear();
+                    }
+                } catch(e) {
+                    console.error('Ошибка проверки сессии:', e);
+                    localStorage.clear();
+                }
+            }
+        }
+        
+        checkExistingSession();
+    </script>
+</body>
+</html>
